@@ -1,8 +1,96 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { site } from '../site.config'
+import { track } from '../lib/analytics'
+import { getItem } from '../lib/storage'
 import Seo from '../components/Seo'
 import Reveal from '../components/Reveal'
 import Disclaimer from '../components/Disclaimer'
+import Brandmark from '../components/Brandmark'
+import PhoneForm, { LEAD_KEY } from '../components/PhoneForm'
+import { Check, Close } from '../components/Icons'
+
+// Asks for contact details before opening a guide PDF (only the first time; returning
+// visitors who already shared their details get the PDF straight away).
+function GuideModal({ guide, onClose }) {
+  const dialogRef = useRef(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    const prevFocus = document.activeElement
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    dialogRef.current?.focus({ preventScroll: true })
+
+    function onKey(e) {
+      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Tab') return
+      const focusables = dialogRef.current.querySelectorAll('button, input, a[href]')
+      if (!focusables.length) return
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+      prevFocus?.focus?.()
+    }
+  }, [onClose])
+
+  const onDownload = useCallback(() => {
+    track('resource_download', { title: guide.title, slug: guide.slug })
+  }, [guide])
+
+  return (
+    <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="guide-title" ref={dialogRef} tabIndex={-1}>
+        <button className="modal__close" onClick={onClose} aria-label="Close">
+          <Close />
+        </button>
+        <div className="modal__art" aria-hidden="true">
+          <Brandmark animated />
+          <span className="modal__guide-badge">
+            <span className="modal__guide-badge__star">✦</span> Free PDF guide
+          </span>
+        </div>
+        <div className="modal__body">
+          {ready ? (
+            <div className="guide-ready" role="status">
+              <span className="form-success__icon">
+                <Check />
+              </span>
+              <h2 id="guide-title">Your guide is ready.</h2>
+              <p className="modal__lead">Thank you! Tap below to open “{guide.title}”. It opens in a new tab, so you can read it now or save it for later.</p>
+              <a className="btn btn--primary btn--block" href={guide.file} target="_blank" rel="noreferrer" onClick={onDownload}>
+                Download “{guide.title}”
+              </a>
+              <button className="modal__later" onClick={onClose}>
+                Close
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="eyebrow">Get the guide</p>
+              <h2 id="guide-title">{guide.title}</h2>
+              <p className="modal__lead">
+                Share your details and we’ll open your free copy of “{guide.title}”. You’ll also get helpful menopause resources from us. You can opt out anytime.
+              </p>
+              <PhoneForm source={`learn-guide:${guide.slug}`} compact guide onDone={() => setReady(true)} />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const stages = [
   {
@@ -37,20 +125,22 @@ const stages = [
 
 const resources = [
   {
-    title: 'Understanding Menopause',
-    description: 'A simple guide to the stages and common changes.',
+    slug: 'menopause-101-starter-guide',
+    title: 'Menopause 101: Starter Guide',
+    description: 'A simple guide for Indian women. Understand the changes, know your options and feel more prepared.',
+    file: '/guides/menopause-101-starter-guide.pdf',
   },
   {
-    title: 'Managing Symptoms',
-    description: 'Helpful information about common symptoms and everyday comfort.',
+    slug: 'skin-and-hair-after-40',
+    title: 'Skin & Hair After 40',
+    description: 'A simple guide to looking after your skin and hair, with questions to take to your doctor.',
+    file: '/guides/skin-and-hair-after-40.pdf',
   },
   {
-    title: 'Sleep & Wellbeing',
-    description: 'Learn about sleep, mood and looking after yourself.',
-  },
-  {
-    title: 'Your Doctor Visit',
-    description: 'Questions and notes to help you prepare for an appointment.',
+    slug: 'hair-care-pyramid',
+    title: 'The Hair Care Pyramid',
+    description: 'A take-home guide for women 40+. Build a stronger hair routine from the foundations, not another bottle.',
+    file: '/guides/hair-care-pyramid.pdf',
   },
 ]
 
@@ -87,11 +177,21 @@ function StageVisual({ type }) {
 }
 
 export default function Learn() {
+  const [guide, setGuide] = useState(null)
   const scrollToResources = () => {
     const el = document.getElementById('resources')
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+  }
+  const openGuide = (resource) => {
+    if (getItem(LEAD_KEY) === 'submitted') {
+      track('resource_download', { title: resource.title, slug: resource.slug })
+      window.open(resource.file, '_blank', 'noopener')
+      return
+    }
+    track('resource_gate_open', { title: resource.title, slug: resource.slug })
+    setGuide(resource)
   }
 
   return (
@@ -201,7 +301,7 @@ export default function Learn() {
             <p className="eyebrow">THE RESOURCE LIBRARY</p>
             <h2 className="section__title">Helpful guides, in one place.</h2>
             <p className="learn-intro">
-              Explore our upcoming downloadable guides, designed to make
+              Explore our downloadable guides, designed to make
               menopause information easier to understand.
             </p>
           </Reveal>
@@ -212,9 +312,12 @@ export default function Learn() {
                 <span className="resource-label">PDF GUIDE</span>
                 <h3>{resource.title}</h3>
                 <p>{resource.description}</p>
-                <span className="resource-coming-soon">
-                  Coming soon
-                </span>
+                <button type="button" className="resource-download" onClick={() => openGuide(resource)}>
+                  <span>Get the guide</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                  </svg>
+                </button>
               </Reveal>
             ))}
           </div>
@@ -251,6 +354,7 @@ export default function Learn() {
           <Disclaimer className="disclaimer--boxed" />
         </div>
       </section>
+      {guide && <GuideModal guide={guide} onClose={() => setGuide(null)} />}
     </>
   )
 }
