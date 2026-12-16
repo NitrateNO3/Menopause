@@ -1,0 +1,11 @@
+/* Brand-contrast proposal, OPTION B (alternative). NOT imported by the site.
+   Keeps white lettering on the ribbon and bubble, using a deeper pink behind it (#ce3e86, 4.51:1 with white).
+   The logo itself keeps #ef5da2. More visible than option A (ΔE 9.3 on those surfaces). */
+.hero__title em { color: #eb599f; }
+.ribbon { background: #ce3e86; }
+.bubble--2 { background: #ce3e86; }
+.book--2 { background: #ce3e86; }
+.book--3 { color: var(--rose-dark); }
+.book--4 { color: #fff; }
+.book--3 .book__num, .book--4 .book__num { opacity: 1; }
+.btn--whatsapp { --bg: #138848; }

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { isEmail, normaliseIndianMobile, normaliseInternationalPhone, submitForm } from '../lib/forms'
 import { newSubmissionId } from '../lib/analytics'
 import { setItem } from '../lib/storage'
@@ -29,6 +29,12 @@ export default function PhoneForm({ source = 'inline', onDone, compact = false, 
   const inFlight = useRef(false)
   // Reused across retries of the same submission, so analytics never counts a retry as a second lead.
   const submissionId = useRef(null)
+  // Spam signals checked by /api/contact: a hidden field people never fill, and time spent on the form.
+  const honeypot = useRef(null)
+  const startedAt = useRef(0)
+  useEffect(() => {
+    startedAt.current = Date.now()
+  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -73,6 +79,8 @@ export default function PhoneForm({ source = 'inline', onDone, compact = false, 
           updates: updates ? 'yes' : 'no',
           source,
           guide: guide ? 'yes' : 'no',
+          mi_hp: honeypot.current?.value || '',
+          elapsedMs: Date.now() - startedAt.current,
         },
         { leadType, submissionId: submissionId.current, analytics: { source, ...(guideSlug && { guide_slug: guideSlug }), region: international ? 'international' : 'india' } },
       )
@@ -110,6 +118,7 @@ export default function PhoneForm({ source = 'inline', onDone, compact = false, 
 
   return (
     <form className={`form ${compact || inline ? 'form--compact' : ''}`} onSubmit={handleSubmit} noValidate>
+      <input ref={honeypot} type="text" name="mi_hp" className="form__hp" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue="" />
       {!inline && (
         <div className="field">
           <label htmlFor={`${id}-name`}>Your first name </label>

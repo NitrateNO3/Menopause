@@ -99,14 +99,17 @@ GitHub `main` had 4 of the 12 blogs. The live site was rebuilt from its publishe
 | Broken internal links | 0 | 0 (41 pages crawled) |
 | Console errors on the home page | 1 | 0 |
 | Mobile (375 px) and tablet (768 px) layout | — | 41/41 pages without horizontal scroll |
-| Automated browser tests | — | **28 of 28 pass** |
+| Automated browser tests | — | **31 of 31 pass** (with the real contact handler) |
+| Contact API unit/integration tests | — | **22 of 22 pass** |
+| GA4 hits with a test email or phone (real container, hits blocked) | — | 0 |
+| Preview/test hits flagged as internal traffic | — | 12 of 12 (0 on the live hostname) |
 
 **Lighthouse.** Measured like-for-like on the same local server for both builds:
 - Desktop: performance 100, best practices 100, SEO 100.
 - Mobile: performance 91–95, best practices 100, SEO 100.
 - Performance is unchanged from the original site, even though every page now carries its full content.
 - Best practices on the home page went from 96 to 100.
-- Accessibility stays at 96 because of one brand-colour issue (6.B).
+- Accessibility stays at 96 because of one brand-colour issue (B9). Either proposed option raises it to 96–100, with only the exempt logo wordmark left.
 
 Mobile speed on the live site, measured on Google's network, can be checked in Search Console once the site is deployed.
 
@@ -114,7 +117,7 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 
 ## 5. Blockers before production deploy
 
-1. **The contact form API (`/api/contact`).** It runs on the live site, but its source code isn't in GitHub or in any account we can access. Deploying without it would **break every sign-up form**. Please obtain it from the original developer, or give us access to the Vercel account that hosts `themenopauseindia.com`. It must accept an empty phone number for international sign-ups (analytics report §5).
+1. **The contact form API (`/api/contact`).** Its original source isn't in GitHub or in any account we can access (it lives in another Vercel account, and the domain's Resend account is also separate). A **compatible replacement is now built and tested** (`contact-api-recovery.md`). It keeps the same form contract, delivers to the *existing* Google Sheet and/or Resend inbox, accepts international email-only sign-ups, and adds validation, spam protection, rate limiting and duplicate protection. It cannot be configured or proven against the real lead destinations until we have access (A1). Deploying before that would break the forms, so the plan backs up the original first (`deployment-and-rollback-plan.md`).
 2. **Production Vercel access and your explicit approval to deploy.**
 
 ## 6. Pending items
@@ -122,9 +125,9 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 ### A. Needs access to an external account
 | # | Item | Details |
 |---|---|---|
-| A1 | Production Vercel account (domain, environment variables, `/api/contact`) | Section 5 |
-| A2 | GA4: mark `generate_lead` as a key event; add the `lead_type`, `source` and `region` dimensions; review form interactions and automatic user-data collection | Analytics report §6 (M1–M4) |
-| A3 | Search Console: confirm ownership; after deploy, submit the sitemap, inspect a blog and a Learn page, check Core Web Vitals | Analytics report §6 (M5–M7) |
+| A1 | Production Vercel team: **Member** access to the project that owns `www.themenopauseindia.com` (to back up the original `/api/contact`, read env var names, deploy a preview, promote, roll back). The Resend account for `themenopauseindia.com`: an invite or a *Sending access* key entered by the owner, plus the inbox(es) that receive leads. The leads Google Sheet / Apps Script (if used): Editor | `contact-api-recovery.md` §6 |
+| A2 | GA4 (**Editor** on `G-LZX7JEBMTK`): mark `generate_lead` as a key event, add custom dimensions, set the *Internal Traffic* data filter to Active, decide on automatic user-provided data | `ga4-gtm-gsc-setup.md` §1–3 |
+| A3 | Search Console (**Full user**; Owner only if a property must be created): confirm ownership; after deploy, submit the sitemap and request indexing | `ga4-gtm-gsc-setup.md` §4 |
 | A4 | Team access to Search Console, Google Analytics and Tag Manager; fill in the search columns of the shared tracker | `docs/trackers/` |
 | A5 | YouTube Studio: paste the approved description and pinned-comment links | Content plan §5 |
 
@@ -139,13 +142,13 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 | B6 | Edited transcripts, approved by the guest or a clinician (none were auto-generated) | Content plan §1 |
 | B7 | Which blogs draw on an interview, so the "Draws on our podcast conversation" credit can be switched on (nothing is assumed) | Content plan §4 |
 | B8 | New and expanded articles on the 7 topics in the audit, each with medical review | Content plan §4 |
-| B9 | Brand colour: the brand pink `#ef5da2` is below the WCAG contrast minimum for small text. Option: use the existing deeper brand pink for small text only | SEO report §10 |
+| B9 | Brand colour contrast: approve **Option A** (text colours only; logo pink unchanged), **Option B** (deeper pink behind white text), or neither. Before/after comparison included | `brand-contrast-proposal.md`, `brand-contrast/comparison.png` |
 | B10 | Which episode the homepage should feature (it currently shows the latest) | Content plan §1 |
 
 ## 7. What was deliberately not done
 - No redesign. Colours, fonts and layout are unchanged, and new elements reuse existing styles.
 - No medical content written or edited. No credentials, reviewers, dates or transcripts invented.
-- No changes to GA4, GTM, Search Console, YouTube, DNS or any production data.
+- No changes to GA4, GTM, Search Console, YouTube, DNS or any production data. No test lead was posted to the live `/api/contact`.
 - No merge into `main` and no production deployment.
 
 ## 8. Documents
@@ -157,4 +160,8 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 - `content-improvement-plan.md`: episode audit, topic plan and YouTube copy.
 - `review-and-corrections-policy.md`: draft policy.
 - `audit-resolution-tracker.md`: one row per finding, plus the PDF cross-check.
+- `contact-api-recovery.md`: the `/api/contact` investigation and replacement backend.
+- `ga4-gtm-gsc-setup.md`: key event, de-duplication, PII, test isolation, Search Console.
+- `brand-contrast-proposal.md` and `brand-contrast/`: contrast options with before/after images (not applied).
+- `deployment-and-rollback-plan.md`: readiness checklist, deploy and rollback steps.
 - `trackers/episode-content-tracker.csv` and `trackers/page-search-tracker.csv`: shared trackers.

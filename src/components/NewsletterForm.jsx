@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { isEmail, submitForm } from '../lib/forms'
 import { newSubmissionId } from '../lib/analytics'
 
@@ -9,6 +9,11 @@ export default function NewsletterForm({ source = 'newsletter', dark = false }) 
   const [error, setError] = useState('')
   const inFlight = useRef(false)
   const submissionId = useRef(null)
+  const honeypot = useRef(null)
+  const startedAt = useRef(0)
+  useEffect(() => {
+    startedAt.current = Date.now()
+  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -21,7 +26,7 @@ export default function NewsletterForm({ source = 'newsletter', dark = false }) 
     try {
       await submitForm(
         'newsletter',
-        { email: email.trim(), consent: 'yes', source },
+        { email: email.trim(), consent: 'yes', source, mi_hp: honeypot.current?.value || '', elapsedMs: Date.now() - startedAt.current },
         { leadType: 'newsletter', submissionId: submissionId.current, analytics: { source } },
       )
       setStatus('done')
@@ -39,6 +44,7 @@ export default function NewsletterForm({ source = 'newsletter', dark = false }) 
 
   return (
     <form className={`newsletter ${dark ? 'newsletter--dark' : ''}`} onSubmit={handleSubmit} noValidate>
+      <input ref={honeypot} type="text" name="mi_hp" className="form__hp" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue="" />
       <label htmlFor={`${id}-email`} className="sr-only">Email address</label>
       <div className="newsletter__row">
         <input

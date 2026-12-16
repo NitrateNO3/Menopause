@@ -6,6 +6,9 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      // Previews, Vercel URLs and local runs tag every hit traffic_type=internal, so GA4's "Internal traffic"
+      // data filter (Admin → Data collection → Data filters) keeps test events out of reports. No effect on the live domain.
+      if (!/^(www\.)?themenopauseindia\.com$/.test(location.hostname)) gtag('set', { traffic_type: 'internal' });
       gtag('js', new Date());
     </script>
     <meta charset="UTF-8" />

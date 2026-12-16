@@ -27,7 +27,7 @@ npm run preview  # serve the built site locally
 
 The canonical domain defaults to `https://www.themenopauseindia.com` (`src/site.config.js`). See `.env.example` for optional overrides.
 
-**Forms** POST JSON to `/api/contact` (a Vercel serverless function that must respond `{ "success": true }`). Its source is **not in this repository yet**; see `docs/production-baseline-recovery.md`.
+**Forms** POST JSON to `/api/contact` (`api/contact.js`, logic in `api/_lib/contact-core.js`), which validates the lead, checks spam signals (hidden honeypot field, fill time, origin, per-IP rate limit) and delivers it to the existing Google Sheet and/or Resend email inbox configured by server-side environment variables (see `.env.example`). It answers `{ "success": true }` or `{ "success": false, "message" }`. The production function's original source was never in Git; `docs/contact-api-recovery.md` explains the replacement and what must be checked before it goes live. Run its tests with `npm test`.
 
 **Analytics:** the Google tag `GTM-MRN4WNCB` (GA4 `G-LZX7JEBMTK`) in `index.html`. Event reference: `docs/analytics-validation-report.md`.
 

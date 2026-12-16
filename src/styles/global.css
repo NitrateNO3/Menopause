@@ -3030,3 +3030,6 @@ a.blog-card {
 .read__deeper a { font-weight: 700; color: var(--rose-deep); }
 .read__source { margin: 10px 0 0; font-size: 0.9rem; color: var(--text-soft); }
 .read__source a { font-weight: 700; color: var(--rose-deep); }
+
+/* Spam honeypot field: invisible to people and assistive tech, filled only by bots */
+.form__hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
