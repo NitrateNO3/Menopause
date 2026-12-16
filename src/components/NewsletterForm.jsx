@@ -1,23 +1,35 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { isEmail, submitForm } from '../lib/forms'
+import { newSubmissionId } from '../lib/analytics'
 
 export default function NewsletterForm({ source = 'newsletter', dark = false }) {
   const id = useId()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
+  const inFlight = useRef(false)
+  const submissionId = useRef(null)
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (inFlight.current) return
     if (!isEmail(email)) return setError('Please enter a valid email address.')
     setError('')
     setStatus('sending')
+    inFlight.current = true
+    submissionId.current ??= newSubmissionId()
     try {
-      await submitForm('newsletter', { email: email.trim(), consent: 'yes', source })
+      await submitForm(
+        'newsletter',
+        { email: email.trim(), consent: 'yes', source },
+        { leadType: 'newsletter', submissionId: submissionId.current, analytics: { source } },
+      )
       setStatus('done')
     } catch {
       setStatus('idle')
       setError('Something went wrong. Please try again.')
+    } finally {
+      inFlight.current = false
     }
   }
 

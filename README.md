@@ -1,36 +1,45 @@
 # Menopause India website
 
-React + Vite site with five pages: Home, About, Learn (with article pages), Podcast and Contact.
+React 19 + Vite site, **prerendered at build time** (static HTML for every page, then hydrated in the browser).
+
+Pages: Home, About, Learn (7 articles + 3 downloadable guides), Blogs (12 posts), Podcast (15 episode pages), Contact.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # outputs dist/ (also writes sitemap.xml and robots.txt)
+npm run dev      # http://localhost:5173 (client-side rendering, for development)
+npm run build    # client build + SSR build + prerender → dist/ (one .html per page, 404.html, sitemap.xml, robots.txt)
 npm run preview  # serve the built site locally
 ```
 
-## Before going live
+`npm run build` fails on purpose if two pages share a `<title>` or meta description, or if a page has neither.
 
-Copy `.env.example` to `.env` and fill in:
+## How prerendering works
 
-| Variable | What it does |
-|---|---|
-| `VITE_SITE_URL` | The live domain. Used for canonical links, the sitemap and social previews. |
-| `VITE_GA_ID` | Google Analytics 4 measurement ID (`G-XXXX`). Page views, podcast plays, shares and form sign-ups are tracked. |
-| `VITE_GSC_VERIFICATION` | Google Search Console HTML-tag code. After verifying, submit `/sitemap.xml` in Search Console. |
-| `VITE_FORMS_ENDPOINT` | Where phone, newsletter and contact submissions go. `docs/google-sheets-leads.gs` sets up a free Google Sheet in about 5 minutes. |
+- `src/routes.jsx` holds the routes and the list of indexable URLs (`staticPaths`).
+- `src/entry-server.jsx` renders one URL to HTML with React Router's static handler.
+- `scripts/prerender.mjs` renders every URL into `dist/<path>.html`, moves each page's `<title>`, meta, canonical and Open Graph tags into `<head>`, and writes `404.html`, `sitemap.xml` and `robots.txt`.
+- `src/main.jsx` hydrates the prerendered HTML.
+- Hosting: `vercel.json` (`cleanUrls`, `trailingSlash: false`). Unknown URLs get `404.html` with a real **404** status. There is deliberately no SPA catch-all rewrite.
 
-Rebuild after changing `.env`.
+## Configuration
+
+The canonical domain defaults to `https://www.themenopauseindia.com` (`src/site.config.js`). See `.env.example` for optional overrides.
+
+**Forms** POST JSON to `/api/contact` (a Vercel serverless function that must respond `{ "success": true }`). Its source is **not in this repository yet**; see `docs/production-baseline-recovery.md`.
+
+**Analytics:** the Google tag `GTM-MRN4WNCB` (GA4 `G-LZX7JEBMTK`) in `index.html`. Event reference: `docs/analytics-validation-report.md`.
 
 ## Editing content
 
-- **Podcast episodes:** the home page pulls the newest episodes from YouTube automatically (`api/episodes.js`, refreshed about once an hour on Vercel). Set `YOUTUBE_PLAYLIST_ID` in the Vercel project settings to show only the "Menopause India Podcast" playlist instead of the whole channel. `src/site.config.js` → `episodes` is the fallback if the feed can't be reached.
-- **Articles:** `src/content/articles.js`. Copy an existing article object and edit it. The sitemap updates on the next build.
-- **Social links, tagline:** `src/site.config.js`.
-- **Colours and fonts:** `src/styles/global.css`, top of the file.
+- **Blogs:** `src/content/blogs.js`.
+- **Learn articles:** `src/content/articles.js`.
+- **Guides:** `src/content/guides.js` (PDFs in `public/guides/`).
+- **Podcast episodes:** `src/content/episodes.js`. Add new episodes at the top. Guests, key questions, chapters and an optional edited `transcript` go there.
+- **Cross-links** between blogs, Learn, episodes and guides: `src/content/related.js`.
+- **Authors, dates and clinical reviewers** (optional, shown only when filled in) on any blog or article entry:
+  `author: { name, role }`, `reviewedBy: { name, credentials, date }`, `datePublished: 'YYYY-MM-DD'`, `dateModified: 'YYYY-MM-DD'`.
+  Follow `docs/review-and-corrections-policy.md`. Never add a reviewer who has not actually reviewed the piece.
 
-## Hosting
-
-Works on Vercel (`vercel.json`) or Netlify (`public/_redirects`) as-is. Both are set up so links like `/learn/...` load correctly on refresh.
+The sitemap and prerendered pages update on the next build.

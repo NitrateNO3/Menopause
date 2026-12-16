@@ -9,6 +9,7 @@ import Disclaimer from '../components/Disclaimer'
 import Brandmark from '../components/Brandmark'
 import PhoneForm, { LEAD_KEY } from '../components/PhoneForm'
 import { Check, Close } from '../components/Icons'
+import { guides as resources } from '../content/guides'
 
 // Asks for contact details before opening a guide PDF (only the first time; returning
 // visitors who already shared their details get the PDF straight away).
@@ -46,7 +47,7 @@ function GuideModal({ guide, onClose }) {
   }, [onClose])
 
   const onDownload = useCallback(() => {
-    track('resource_download', { title: guide.title, slug: guide.slug })
+    track('resource_download', { title: guide.title, slug: guide.slug, file_name: guide.file })
   }, [guide])
 
   return (
@@ -83,7 +84,7 @@ function GuideModal({ guide, onClose }) {
               <p className="modal__lead">
                 Share your details and we’ll open your free copy of “{guide.title}”. You’ll also get helpful menopause resources from us. You can opt out anytime.
               </p>
-              <PhoneForm source={`learn-guide:${guide.slug}`} compact guide onDone={() => setReady(true)} />
+              <PhoneForm source={`learn-guide:${guide.slug}`} compact guide guideSlug={guide.slug} onDone={() => setReady(true)} />
             </>
           )}
         </div>
@@ -123,26 +124,6 @@ const stages = [
   },
 ]
 
-const resources = [
-  {
-    slug: 'menopause-101-starter-guide',
-    title: 'Menopause 101: Starter Guide',
-    description: 'A simple guide for Indian women. Understand the changes, know your options and feel more prepared.',
-    file: '/guides/menopause-101-starter-guide.pdf',
-  },
-  {
-    slug: 'skin-and-hair-after-40',
-    title: 'Skin & Hair After 40',
-    description: 'A simple guide to looking after your skin and hair, with questions to take to your doctor.',
-    file: '/guides/skin-and-hair-after-40.pdf',
-  },
-  {
-    slug: 'hair-care-pyramid',
-    title: 'The Hair Care Pyramid',
-    description: 'A take-home guide for women 40+. Build a stronger hair routine from the foundations, not another bottle.',
-    file: '/guides/hair-care-pyramid.pdf',
-  },
-]
 
 function StageVisual({ type }) {
   if (type === 0) {
@@ -186,7 +167,7 @@ export default function Learn() {
   }
   const openGuide = (resource) => {
     if (getItem(LEAD_KEY) === 'submitted') {
-      track('resource_download', { title: resource.title, slug: resource.slug })
+      track('resource_download', { title: resource.title, slug: resource.slug, file_name: resource.file })
       window.open(resource.file, '_blank', 'noopener')
       return
     }
