@@ -29,7 +29,7 @@ export function breadcrumbSchema(items) {
 export function authorshipSchema(entry) {
   const out = {}
   out.author = entry.author
-    ? { '@type': 'Person', name: entry.author.name, ...(entry.author.url && { url: absolute(entry.author.url) }) }
+    ? { '@type': 'Person', name: entry.author.name, ...(entry.author.role && { jobTitle: entry.author.role }), ...(entry.author.url && { url: absolute(entry.author.url) }) }
     : { '@id': `${site.url}/#organization` }
   if (entry.reviewedBy) {
     out.reviewedBy = { '@type': 'Person', name: entry.reviewedBy.name, ...(entry.reviewedBy.credentials && { jobTitle: entry.reviewedBy.credentials }) }
