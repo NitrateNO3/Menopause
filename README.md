@@ -40,6 +40,9 @@ The canonical domain defaults to `https://www.themenopauseindia.com` (`src/site.
 - **Cross-links** between blogs, Learn, episodes and guides: `src/content/related.js`.
 - **Authors, dates and clinical reviewers** (optional, shown only when filled in) on any blog or article entry:
   `author: { name, role }`, `reviewedBy: { name, credentials, date }`, `datePublished: 'YYYY-MM-DD'`, `dateModified: 'YYYY-MM-DD'`.
+  Blogs also accept `basedOn: '<episode-slug>'`, which adds "Draws on our podcast conversation with …" and a link to the episode. Set it only when the article genuinely draws on that interview.
+- Guides (`src/content/guides.js`) accept `credit: { episode, text }`, shown on the Learn resource cards and related cards.
+- `npm run trackers` regenerates the shared trackers in `docs/trackers/` from the content.
   Follow `docs/review-and-corrections-policy.md`. Never add a reviewer who has not actually reviewed the piece.
 
 The sitemap and prerendered pages update on the next build.

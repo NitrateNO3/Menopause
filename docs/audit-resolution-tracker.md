@@ -10,7 +10,7 @@
 - **Draft for approval:** document prepared, nothing published.
 - **Blocked:** cannot be completed without something from the client.
 
-Evidence sources: **SEO** = `seo-validation-report.md`; **AN** = `analytics-validation-report.md`; **E2E #n** = automated browser test n (22/22 pass); **CP** = `content-improvement-plan.md`.
+Evidence sources: **SEO** = `seo-validation-report.md`; **AN** = `analytics-validation-report.md`; **E2E #n** = automated browser test n (28/28 pass; #1–#22 are listed in AN §4, #23–#28 in SEO §13); **CP** = `content-improvement-plan.md`.
 
 | # | Original finding | Priority | Root cause | Solution | Files modified | Testing evidence | Before → after | Status | Client dependency |
 |---|---|---|---|---|---|---|---|---|---|
@@ -53,4 +53,29 @@ Evidence sources: **SEO** = `seo-validation-report.md`; **AN** = `analytics-vali
 | 3.11 | YouTube descriptions and pinned comments | Medium | Only Instagram links | Copy drafts + slug table (CP §5) | `docs/content-improvement-plan.md` | — | — | Draft for approval | Paste into YouTube Studio after deploy |
 | Q1 | Accessibility: contrast and label mismatch **[NEW]** | Low | Brand pink on light backgrounds; split logo text | Label mismatch fixed; `.chapters__num` uses the existing `--rose-deep` | `Logo.jsx`, `Article.jsx`, `global.css` | SEO §10 | label-mismatch failing → passing; contrast remains | Partly fixed | **Brand decision on `#ef5da2` for small text** |
 | Q2 | Performance: preconnect, console error **[NEW]** | Medium | No preconnect; 502 | Preconnect to `i.ytimg.com`; GA dns-prefetch; error removed | `index.html` | SEO §10 | BP 96 → 100 on `/`; perf unchanged within ±1–2 | Fixed, verified | — |
-| PDF | Reconcile against `MenopauseIndiaAudit.pdf` | — | PDF not supplied | Findings taken from the engagement brief | — | — | — | **Blocked** | **Supply the PDF** |
+| 3.12 | (PDF) Guest credits and video links where content draws on an interview | Medium | No credit field; the Pyramid was mapped to the wrong episode | `credit` on guides (wording taken from each PDF) is shown on the Learn resource cards and related cards, linking to Dr. Jaishree Sharad's episode page. Her episode now lists both guides. Related-episode cards show the guest name and credentials. An optional `basedOn` field on blogs adds "Draws on our podcast conversation with …" plus a video link | `content/guides.js`, `content/episodes.js`, `RelatedContent.jsx`, `Learn.jsx`, `BlogPost.jsx`, `global.css` | E2E #24, #25; mobile and desktop screenshots | No credit, wrong episode → credited and linked | Fixed, verified | Confirm which **blogs** draw on an interview, so `basedOn` can be set. Nothing is assumed |
+| 3.13 | (PDF) Learn answers → detailed blogs (signs, stages, sleep) | Low | Only footer cards | A "Want the detailed version?" note at the end of the 3 Learn pages, using the existing note style | `content/related.js`, `Article.jsx`, `global.css` | E2E #23 (3/3 links, all 200) | Indirect → direct link | Fixed, verified | — |
+| 3.14 | (PDF) Shared episode → articles → search clicks → indexing tracker | Medium | None existed | `npm run trackers` generates `docs/trackers/episode-content-tracker.csv` (15 episodes) and `page-search-tracker.csv` (40 URLs) from the site content. Search Console columns are left blank for the team | `scripts/export-trackers.mjs`, `package.json`, `docs/trackers/*` | Files generated: 15 and 40 rows | None → generated | Fixed (structure); data pending | **GSC access** to fill in clicks and indexing; import into Google Sheets to share |
+| 3.15 | (PDF) Expand topics using the interviews; update existing articles | Low | Content gap | Plan mapping each of the 7 audit topics to interviews and to existing pages (update vs new) | `docs/content-improvement-plan.md` §4 | — | — | Draft for approval | Writing + **medical review** |
+| PDF | Reconcile against `MenopauseIndiaAudit.pdf` | — | — | All 15 checklist items cross-checked (table below); 4 gaps found and handled (3.12–3.15) | — | — | — | Done | — |
+
+## Cross-check against the client PDF (`MenopauseIndiaAudit.pdf`, 2 pages)
+
+| PDF item (wording abridged) | Tracker rows | What was done | Status |
+|---|---|---|---|
+| **P1.** Use www.themenopauseindia.com throughout; fix the 24 sitemap entries and the robots.txt sitemap address | 1.1, 1.2 | Correct domain everywhere; 40-URL sitemap; robots.txt fixed | **Completed** |
+| **P1.** Correct canonicals, article details, social previews; replace placeholders for site, logo and sharing image | 1.3, 1.4, 1.5, 1.9 | Per-page canonical, OG/Twitter/article tags, Organization logo, OG image; 0 placeholders | **Completed.** Article dates need **content approval** |
+| **P1.** Test WhatsApp and Copy Link on all 7 Learn pages | 1.11 | 7/7 pass; also added to the blogs | **Completed.** Live preview card needs a re-check after deploy |
+| **P1.** Article text, headings, unique title and description in server HTML (all 24 pages relied on JavaScript) | 1.6, 1.7 | 40 prerendered pages; works with JavaScript disabled | **Completed** |
+| **P1.** Proper 404 for missing pages | 1.8 | 404 on the preview | **Completed** |
+| **P1.** Submit the sitemap in GSC; inspect a blog and a Learn page; check mobile speed | 2.10, Q2 | Mobile Lighthouse measured; GSC steps documented (analytics report M5–M7) | Mobile speed: **completed (lab)**. GSC: **external account access** |
+| **P1.** Count a lead only after success; failure + retry = 1; track guides, subscriptions and enquiries separately | 2.1, 2.2, 2.3 | E2E #3–#9, #12 | **Completed.** Marking it a key event needs **external account access** |
+| **P1.** Leave contact permissions unticked; email-only guide access outside India | 2.8, 2.9 | E2E #2, #10, #11, #14 | **Completed** (backend must accept an empty phone: **blocker**) |
+| **P1.** Give the team GSC, GA and GTM access; check pages in search, queries, genuine enquiries | 2.5–2.7, 2.10 | Admin actions listed | **External account access** |
+| **P1.** Shared tracker: episode → articles, search clicks, indexing status | 3.14 | Generated CSV trackers | **Completed (structure).** Data needs **external account access** |
+| **P2.** A page per full episode: video, guest credentials, key questions, chapter links, edited transcript; link to articles and guides | 3.1 | 15 episode pages | **Completed.** Transcripts and credential confirmation need **content approval** |
+| **P2.** Website link in each YouTube description and pinned comment (none of the 15 had one); guest credits and video links on articles that draw on an interview | 3.11, 3.12 | YouTube copy drafted; guide credits built; blog `basedOn` ready | Site side: **completed**. YouTube copy: **client approval**, then pasting into YouTube Studio. Blog sources: **content approval** |
+| **P2.** Feature the latest full interview on the homepage (button opened a 26-second clip); footer → channel; update the About episode link | 3.2, 3.3, 3.4 | E2E #18, #20, #21 | **Completed** |
+| **P2.** Expand Indian diets, weight, strength, mood, smoking, HRT, intimate health using the interviews | 3.15 | Topic plan | **Content approval** + medical review |
+| **P2.** Link Learn answers to the detailed blogs on signs, stages, sleep; give the 3 stage links specific destinations; update existing articles where they already answer | 3.13, 3.6 | E2E #19, #23 | **Completed.** "Update existing" is guidance in the content plan |
+| **P2.** Show author, date and clinical reviewer; add a review and corrections policy; recheck sources, including the 404 nutrition PDF in the foods for skin and hair article | 3.8, 3.9, 3.7 | Byline and schema support; policy draft; 53 sources checked, the NIN PDF in *foods-for-healthy-skin-hair-after-40* replaced | Sources: **completed**. Byline: **completed (capability)**. Names, dates and policy: **content / client approval** |

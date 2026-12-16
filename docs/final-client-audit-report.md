@@ -3,6 +3,7 @@
 **Prepared by:** Quenchmark Technologies
 **Date:** 16 December 2026
 **Site:** https://www.themenopauseindia.com
+**Audit reconciled against:** `MenopauseIndiaAudit.pdf` (2 pages, 15 checklist items)
 **Repository:** `NitrateNO3/Menopause`
 **Branches:**
 - `recovery/production-baseline`: a byte-identical copy of what is live today.
@@ -10,110 +11,150 @@
 
 ## 1. Summary
 
-The client's audit findings were each reproduced on the live site, together with **11 additional issues** found during the audit. Every technical fix that could safely be made in code has been implemented and tested in the feature branch.
+Every item in the client's audit PDF was reproduced on the live site, cross-checked against the code and either fixed or prepared for approval. **11 further issues** were found during the work, marked [NEW] in the tracker.
 
 The most serious problems were:
-1. **Search engines and social apps saw an empty page.** Every URL returned the same HTML, with no content, no unique title and a placeholder share image.
-2. **The site told Google its address was a different domain** (`menopauseindia.com`) in the sitemap, robots.txt and canonical tags.
-3. **Lead conversions were over-counted.** They fired before the form had actually submitted, and again on retry. Every visit also recorded two page views.
-4. **The code in GitHub was not the code that is live.** The live site had 12 blogs, 3 guides, GTM and a form API that were not in the repository.
+1. **Search engines and social apps saw an empty page.** All 24 URLs sent the same HTML, with no content, no unique title and a placeholder share image.
+2. **The site pointed Google to a different website** (`www.menopauseindia.com`) in the sitemap, robots.txt and canonical tags.
+3. **Lead numbers were unreliable.** Leads were counted before the form had actually submitted, and again on retry. Every visit also recorded two page views.
+4. **The code in GitHub was not the code that is live.** The 12 blogs, 3 guides, GTM and the form API on the live site were not in the repository.
 
-All four have been fixed in the branch and verified. Item 4 is fixed for the website itself; the form API is still missing (see section 4). The release is ready for production **once the two blockers in section 4 are cleared and you approve the deploy**.
+All four are fixed in the branch and verified. For item 4, the form API code is still missing (section 5). The release is ready for production **once the two blockers in section 5 are cleared and you approve the deploy**.
 
-## 2. What was done
+## 2. The PDF checklist, item by item
 
-### Step 0: Recovering the real production code
-GitHub `main` had 4 blogs, while the live site has 12. No branch, tag, pull request or accessible Vercel deployment held the newer code, so it was reconstructed from the live site's published files.
+The PDF's 15 checklist items are listed below; its access-and-tracker item is split into two rows (9 and 10).
 
-The rebuilt site was verified **byte-for-byte identical** to production (same JavaScript and CSS fingerprints, the same 3 guide PDFs), so no live content was lost. The full investigation is in `production-baseline-recovery.md`.
+| # | Audit item | Result | Evidence |
+|---|---|---|---|
+| 1 | Use www.themenopauseindia.com throughout; fix the sitemap and robots.txt | ✅ Completed | Sitemap went from 24 wrong-domain URLs to 40 correct ones; robots.txt fixed |
+| 2 | Canonicals, article details, social previews; replace placeholders | ✅ Completed (article dates need your input, see 6.B) | Full tags on all 40 pages; 0 placeholders |
+| 3 | Test WhatsApp and Copy Link on all 7 Learn pages | ✅ Completed | 7/7 pass |
+| 4 | Article text, headings, title and description in the server HTML | ✅ Completed | 40 prerendered pages; readable with JavaScript off |
+| 5 | Real 404 for missing pages | ✅ Completed | 200 → 404 on the preview |
+| 6 | Submit the sitemap in GSC, inspect a blog and a Learn page, check mobile speed | ✅ Mobile speed measured · 🔑 GSC needs account access | Section 4; analytics report §6 |
+| 7 | Count a lead only after success; failure + retry = 1; separate guide, subscription and enquiry events | ✅ Completed | Failure + retry went from 2 leads to 1 |
+| 8 | Contact permissions unticked; email-only guides for women outside India | ✅ Completed | Tests 2, 10, 11, 14 |
+| 9 | Team access to GSC, GA and GTM; review search pages, queries and genuine enquiries | 🔑 Needs account access | Analytics report §6 |
+| 10 | Shared tracker: episode → articles → search clicks → indexing status | ✅ Tracker built · 🔑 search data needs GSC access | `docs/trackers/*.csv` |
+| 11 | A page per full episode: video, credentials, key questions, chapters, edited transcript, related links | ✅ 15 pages built · 📝 transcripts and credential confirmation need approval | `/podcast/…` |
+| 12 | Website link in YouTube descriptions and pinned comments; guest credits and video links on articles that draw on an interview | ✅ Site side done (guides credit Dr. Jaishree Sharad's episode) · 📝 YouTube copy and blog sources need approval | Content plan §5 |
+| 13 | Feature the latest full interview (the button opened a 26-second clip); footer → channel; update the About link | ✅ Completed | Tests 18, 20, 21 |
+| 14 | Expand coverage of Indian diets, weight, strength training, mood, smoking, hormone therapy and intimate health | 📝 Plan ready, needs writing and medical review | Content plan §4 |
+| 15 | Learn answers → detailed blogs on signs, stages and sleep; 3 specific stage links; update existing articles | ✅ Completed | Tests 19, 23 |
+| 16 | Author, date and clinical reviewer; corrections policy; recheck sources, including the 404 nutrition PDF | ✅ Sources fixed; byline support built · 📝 names, dates and policy need approval | 53 sources checked, 0 broken |
 
-### Technical SEO (all fixed and verified)
-- **Server-rendered content.** Every page (40 in total, including 15 new podcast pages) is now pre-built as complete HTML at build time, then made interactive in the browser. No new services or costs, and no redesign.
-- **Correct domain** everywhere: sitemap (now 40 URLs), robots.txt, canonicals, share links.
-- **Unique title and description** on every page. The build now refuses to publish duplicates or placeholders.
-- **Full social-share metadata** (Open Graph and Twitter) on every page, so WhatsApp, Facebook and LinkedIn previews show the right title, description and image.
-- **Real 404 pages.** Unknown addresses now return "not found" instead of a blank copy of the home page. Duplicate URLs such as `/about/` redirect to the clean URL.
-- **Structured data** for Google: organisation, articles, blog FAQs, podcast series and episodes, videos with chapters, breadcrumbs.
-- **Internal links** connect blogs, Learn pages, podcast episodes and guides in both directions.
-- **Share buttons:** WhatsApp and Copy Link tested on all 7 Learn pages, and added to the blogs.
+✅ = completed and verified in the branch · 🔑 = needs access to an external account · 📝 = needs client or content approval
 
-### Analytics (code fixed and verified; account settings for you to change)
-- A lead now counts **only after a successful submission**, and **exactly once**: in testing, one failure followed by one successful retry gave 1 conversion.
-- Guide downloads, newsletter sign-ups and care enquiries are tracked as **separate events**.
+## 3. Completed fixes (implemented and verified)
+
+### Recovering the real production code
+GitHub `main` had 4 of the 12 blogs. The live site was rebuilt from its published files and verified **byte-for-byte identical** to production. Every content field of the 12 blogs and 7 Learn pages matches. The only change is the broken reference this audit asked us to fix. The 3 guide PDFs are identical to the live files. The full investigation is in `production-baseline-recovery.md`.
+
+### Search and sharing
+- **Every page is pre-built as complete HTML:** 40 pages, including 15 new podcast pages. No new services or costs, and no redesign.
+- **Correct domain** in the sitemap, robots.txt, canonicals and share links.
+- **Unique title and description** on every page. The build refuses to publish duplicates or placeholders.
+- **Full social-preview tags** on every page.
+- **Real 404s** for missing pages. Duplicate URLs such as `/about/` redirect to the clean address.
+- **Structured data:** organisation, articles, FAQs, podcast series and episodes, videos with chapters, breadcrumbs.
+- **WhatsApp and Copy Link** work on all 7 Learn pages, and now on the blogs too.
+
+### Sign-ups and reporting
+- A lead counts **only after a confirmed successful submission**, and **exactly once**.
+- **Guide downloads, newsletter sign-ups and care enquiries are tracked as separate events.**
 - The duplicate page view is gone.
-- Consent boxes are **unticked by default**.
-- Visitors outside India can get guides **with an email address only**.
-- The existing GTM container and GA4 property are unchanged.
+- **Consent boxes start unticked.**
+- **Women outside India can get guides with an email address only.**
+- The existing GTM container and GA4 property are unchanged. The GTM snippet is on all 41 pages.
 
-### Podcast and content
-- **The podcast section is built:** a podcast index page and **15 episode pages**, each with:
-  - the video and a link to YouTube;
-  - guest names and credentials as published on YouTube;
-  - key questions and clickable chapters;
-  - a space for an approved transcript;
-  - related reading.
-- **Links fixed:**
-  - The home "Watch the podcast" button now opens the latest full episode, never a Short.
-  - The footer links to the YouTube channel.
-  - The About page links to the latest episode.
-  - The three homepage stage cards go to three different pages.
-  - The one broken reference link (ICMR-NIN) was replaced with the official page.
-- **Authors, dates and clinical reviewers** are supported throughout. They appear only once you supply real details; **nothing has been invented**.
-- **Drafts for your approval:** a review and corrections policy, a 10-topic content expansion plan, and YouTube description and pinned-comment copy.
+### Podcast and articles
+- **15 episode pages.** Each has the video, guest credentials as published on YouTube, key questions, clickable chapters, a space for an approved transcript, and links to related articles and guides.
+- **Homepage, footer and About links fixed.** The homepage features the latest full episode, the footer links to the YouTube channel, and About links to the latest episode.
+- **Guest credits.** The *Skin & Hair After 40* and *Hair Care Pyramid* guides now credit and link Dr. Jaishree Sharad's episode, using the wording printed in each PDF. Her episode page lists both guides. Every "related interview" card shows the guest's name and credentials.
+- **Internal links:**
+  - Learn → detailed blogs for signs, stages and sleep.
+  - Three distinct homepage stage links.
+  - Two-way links between blogs, Learn pages, episodes and guides.
+- **Sources.** All 53 references checked. The broken nutrition PDF in *Foods for Healthy Skin and Hair* was replaced with the official ICMR-NIN guidelines page.
+- **Author, date and clinical reviewer** fields are supported in the byline and in Google's structured data. They stay hidden until real details are supplied.
+- **Shared tracker.** `npm run trackers` produces two spreadsheets (CSV, ready for Google Sheets):
+  - each episode → its page, articles, guides, YouTube link status, transcript status and Search Console columns;
+  - all 40 URLs with Search Console columns.
 
-## 3. Results
+## 4. Test results
 
-| Measure | Before | After |
+| Measure | Before (live) | After (branch) |
 |---|---|---|
-| Pages with content visible to crawlers without JavaScript | 0 | 40 |
+| Pages whose content crawlers can read without JavaScript | 0 of 24 | 40 of 40 |
 | Pages with a unique title and description | 1 template | 40 |
 | Sitemap URLs on the correct domain | 0 of 24 | 40 of 40 |
-| Status for a non-existent page | 200 | 404 |
-| Conversions from 1 failed + 1 successful submission | 2 | 1 |
+| HTTP status for a missing page | 200 | 404 |
+| Leads from 1 failed + 1 successful submission | 2 | 1 |
 | Page views per landing | 2 | 1 |
+| Consent box on load | Ticked | Unticked |
+| Guide without an Indian mobile number | Not possible | Email only |
 | Podcast episode pages | 0 | 15 |
 | Broken external references | 1 of 53 | 0 of 53 |
-| Console errors on the home page | 1 (`/api/episodes` 502) | 0 |
-| Lighthouse best practices (home) | 96 | 100 |
-| Lighthouse performance | unchanged (±1–2 points) | |
-| Lighthouse accessibility | 96 | 96 (the remaining issue is a brand colour, see section 5) |
-| Automated browser tests | — | 22 of 22 pass |
+| Broken internal links | 0 | 0 (41 pages crawled) |
+| Console errors on the home page | 1 | 0 |
+| Mobile (375 px) and tablet (768 px) layout | — | 41/41 pages without horizontal scroll |
+| Automated browser tests | — | **28 of 28 pass** |
 
-Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md` and `audit-resolution-tracker.md`.
+**Lighthouse.** Measured like-for-like on the same local server for both builds:
+- Desktop: performance 100, best practices 100, SEO 100.
+- Mobile: performance 91–95, best practices 100, SEO 100.
+- Performance is unchanged from the original site, even though every page now carries its full content.
+- Best practices on the home page went from 96 to 100.
+- Accessibility stays at 96 because of one brand-colour issue (6.B).
 
-## 4. Blockers before production deploy
+Mobile speed on the live site, measured on Google's network, can be checked in Search Console once the site is deployed.
 
-1. **The contact form API (`/api/contact`).** It runs on the live site, but its source code is not in GitHub or in any account we can access. Deploying without it would **break every lead form**. Please ask the original developer for the file, or give us access to the Vercel account that hosts `themenopauseindia.com`, so it can be restored. Requirements for it are in the analytics report, §5.
-2. **Access to the production Vercel project.** The live domain is in a Vercel account we can't access. The preview was built on our linked project. Production deployment needs access, or a hand-over, plus **your explicit approval**.
+Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md` and `audit-resolution-tracker.md`. The tracker gives before/after evidence for every item.
 
-## 5. Decisions and approvals needed from you
+## 5. Blockers before production deploy
 
-| # | Item | Where to find it |
+1. **The contact form API (`/api/contact`).** It runs on the live site, but its source code isn't in GitHub or in any account we can access. Deploying without it would **break every sign-up form**. Please obtain it from the original developer, or give us access to the Vercel account that hosts `themenopauseindia.com`. It must accept an empty phone number for international sign-ups (analytics report §5).
+2. **Production Vercel access and your explicit approval to deploy.**
+
+## 6. Pending items
+
+### A. Needs access to an external account
+| # | Item | Details |
 |---|---|---|
-| 1 | Approve the production deploy (after the blockers are cleared) | — |
-| 2 | GA4: mark `generate_lead` as a key event; register `lead_type`, `source` and `region`; review "form interactions" and automatic user-data collection | analytics report §6 |
-| 3 | Search Console: confirm ownership; after deploy, submit the new sitemap and inspect key URLs | analytics report §6 |
-| 4 | Confirm guest names and credentials. Specifically: "Simran" vs "Simrun" Chopra, and a credential for Shwetambari Shetty | content plan §1 |
-| 5 | Supply real publication dates, authors and (once reviewed) clinical reviewers for the 12 blogs and 7 Learn pages | content plan §2 |
-| 6 | Approve the review and corrections policy and name the medical reviewer(s) | `review-and-corrections-policy.md` |
-| 7 | Approve the YouTube description and pinned-comment copy | content plan §5 |
-| 8 | Which episode the home "Watch the podcast" button should feature (it currently shows the latest) | content plan §1 |
-| 9 | **Brand colour:** the brand pink `#ef5da2` is below the WCAG contrast minimum for small text. Option: use the existing deeper brand pink for small text only | SEO report §10 |
-| 10 | Approve transcripts before publishing (none were auto-generated) | content plan §1 |
-| 11 | Share `MenopauseIndiaAudit.pdf`, so any item not in the brief can be reconciled | tracker, last row |
+| A1 | Production Vercel account (domain, environment variables, `/api/contact`) | Section 5 |
+| A2 | GA4: mark `generate_lead` as a key event; add the `lead_type`, `source` and `region` dimensions; review form interactions and automatic user-data collection | Analytics report §6 (M1–M4) |
+| A3 | Search Console: confirm ownership; after deploy, submit the sitemap, inspect a blog and a Learn page, check Core Web Vitals | Analytics report §6 (M5–M7) |
+| A4 | Team access to Search Console, Google Analytics and Tag Manager; fill in the search columns of the shared tracker | `docs/trackers/` |
+| A5 | YouTube Studio: paste the approved description and pinned-comment links | Content plan §5 |
 
-## 6. What was deliberately not done
-- No redesign. Colours, fonts and layout are unchanged, and new pages reuse existing styles.
+### B. Needs client or content approval
+| # | Item | Details |
+|---|---|---|
+| B1 | Approve the production deploy | — |
+| B2 | Confirm guest credentials and spelling: "Simran" vs "Simrun" Chopra; a credential for Shwetambari Shetty | Content plan §1 |
+| B3 | Real publication dates, authors and (once reviewed) clinical reviewers for the 12 blogs and 7 Learn pages | Content plan §2 |
+| B4 | Approve the review and corrections policy and name the medical reviewer(s) | `review-and-corrections-policy.md` |
+| B5 | Approve the YouTube description and pinned-comment copy | Content plan §5 |
+| B6 | Edited transcripts, approved by the guest or a clinician (none were auto-generated) | Content plan §1 |
+| B7 | Which blogs draw on an interview, so the "Draws on our podcast conversation" credit can be switched on (nothing is assumed) | Content plan §4 |
+| B8 | New and expanded articles on the 7 topics in the audit, each with medical review | Content plan §4 |
+| B9 | Brand colour: the brand pink `#ef5da2` is below the WCAG contrast minimum for small text. Option: use the existing deeper brand pink for small text only | SEO report §10 |
+| B10 | Which episode the homepage should feature (it currently shows the latest) | Content plan §1 |
+
+## 7. What was deliberately not done
+- No redesign. Colours, fonts and layout are unchanged, and new elements reuse existing styles.
 - No medical content written or edited. No credentials, reviewers, dates or transcripts invented.
 - No changes to GA4, GTM, Search Console, YouTube, DNS or any production data.
 - No merge into `main` and no production deployment.
 
-## 7. Documents
+## 8. Documents
 - `client-audit-findings.md`: every finding, with evidence and root cause.
 - `implementation-plan.md`: the checklist and acceptance criteria.
 - `production-baseline-recovery.md`: how the live code was recovered and verified.
-- `seo-validation-report.md`: SEO test results and Lighthouse before and after.
+- `seo-validation-report.md`: SEO tests, Lighthouse, responsive and final verification.
 - `analytics-validation-report.md`: event reference, tests and GA4/GSC actions.
-- `content-improvement-plan.md`: episode audit, content plan and YouTube copy.
+- `content-improvement-plan.md`: episode audit, topic plan and YouTube copy.
 - `review-and-corrections-policy.md`: draft policy.
-- `audit-resolution-tracker.md`: one row per finding, with status and evidence.
+- `audit-resolution-tracker.md`: one row per finding, plus the PDF cross-check.
+- `trackers/episode-content-tracker.csv` and `trackers/page-search-tracker.csv`: shared trackers.

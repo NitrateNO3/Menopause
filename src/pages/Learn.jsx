@@ -293,6 +293,11 @@ export default function Learn() {
                 <span className="resource-label">PDF GUIDE</span>
                 <h3>{resource.title}</h3>
                 <p>{resource.description}</p>
+                {resource.credit && (
+                  <Link to={`/podcast/${resource.credit.episode}`} className="resource-credit">
+                    {resource.credit.text}
+                  </Link>
+                )}
                 <button type="button" className="resource-download" onClick={() => openGuide(resource)}>
                   <span>Get the guide</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

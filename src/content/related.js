@@ -21,6 +21,15 @@ const blogLinks = {
   'foods-for-healthy-skin-hair-after-40': { learn: [], guides: ['hair-care-pyramid', 'skin-and-hair-after-40'] },
 }
 
+// Short Learn answers → the detailed blog on the same question (signs, stages, sleep).
+const learnDeeper = {
+  'signs-of-perimenopause': 'signs-of-perimenopause-after-40',
+  'perimenopause-menopause-postmenopause': 'perimenopause-vs-menopause',
+  'sleep-mood-and-menopause': 'menopause-sleep-problems-after-40',
+}
+
+export const deeperForArticle = (slug) => blogs.find((b) => b.slug === learnDeeper[slug])
+
 const byType = {
   blogs: (slug) => blogs.find((b) => b.slug === slug),
   learn: (slug) => articles.find((a) => a.slug === slug),

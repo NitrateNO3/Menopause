@@ -226,7 +226,7 @@ export const episodes = [
     ],
     chapters: [],
     transcript: null,
-    related: { blogs: ['menopause-skin-changes-after-40', 'skincare-routine-for-women-over-40', 'acne-after-40', 'pigmentation-dark-spots-after-40'], learn: [], guides: ['skin-and-hair-after-40'] },
+    related: { blogs: ['menopause-skin-changes-after-40', 'skincare-routine-for-women-over-40', 'acne-after-40', 'pigmentation-dark-spots-after-40'], learn: [], guides: ['skin-and-hair-after-40', 'hair-care-pyramid'] },
   },
   {
     slug: 'menopause-sexual-health-intimacy',

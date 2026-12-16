@@ -47,7 +47,7 @@ No new analytics tools, properties or paid services were added.
 
 Personal data (name, email, phone) is **never** put in dataLayer events.
 
-## 4. Test evidence (automated browser suite, 22/22 pass)
+## 4. Test evidence (automated browser suite: tests 1–22 below; the full suite is 28/28, with tests 23–28 in `seo-validation-report.md` §13)
 
 Tests were run with headless Chrome (`puppeteer-core`) against the production build served by a local server that emulates the Vercel routing rules.
 

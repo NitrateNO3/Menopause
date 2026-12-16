@@ -6,6 +6,7 @@ import Seo, { authorshipSchema, breadcrumbSchema, organizationSchema } from '../
 import Byline from '../components/Byline'
 import RelatedContent from '../components/RelatedContent'
 import { relatedForBlog } from '../content/related'
+import { getEpisode } from '../content/episodes'
 import { ShareButtons } from './Article'
 import Disclaimer from '../components/Disclaimer'
 import NewsletterForm from '../components/NewsletterForm'
@@ -57,6 +58,7 @@ export default function BlogPost() {
   let h2Count = 0
 
   const related = relatedForBlog(post.slug)
+  const source = post.basedOn && getEpisode(post.basedOn)
 
   const jsonLd = [
     organizationSchema,
@@ -112,6 +114,13 @@ export default function BlogPost() {
               <h1 className="read__title">{post.title}</h1>
               <p className="read__excerpt">{post.excerpt}</p>
               <Byline entry={post} />
+              {source && (
+                <p className="read__source">
+                  Draws on our podcast conversation with{' '}
+                  {source.guests.map((g) => (g.credentials ? `${g.name}, ${g.credentials}` : g.name)).join(' and ')}.{' '}
+                  <Link to={`/podcast/${source.slug}`}>Watch the episode</Link>
+                </p>
+              )}
             </div>
           </div>
         </header>

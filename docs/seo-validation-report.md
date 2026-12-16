@@ -174,4 +174,30 @@ The preview can't be measured directly, because Lighthouse cannot pass Vercel SS
 - **Visual:** Home, Learn, Blog, Contact and About were compared in the browser against production. Identical, apart from the intentional changes: the Podcast nav item, the byline area, "Keep exploring" cards and the share row on blogs. Rebuilt CSS uses only existing tokens and classes.
 - **Content:** all 12 blogs, 7 Learn pages and 3 guide PDFs are present. The PDFs are SHA-identical to production.
 - **GTM:** the container snippet `GTM-MRN4WNCB` is unchanged in `index.html`.
-- **Automated browser suite:** 22/22 pass (see `analytics-validation-report.md`).
+- **Automated browser suite:** 28/28 pass. Tests 1–22 are in `analytics-validation-report.md` §4, tests 23–28 below.
+
+## 13. Final verification after the PDF cross-check (16 December 2026)
+
+| Check | Result |
+|---|---|
+| Production build | `vite build` + SSR build + prerender: 40 pages + 404, 0 errors (only Vite's existing >500 kB chunk notice) |
+| Content preserved vs production baseline | 12/12 blogs, 7/7 Learn pages, every field identical. The only change is the one replaced reference (NIN URL in *foods-for-healthy-skin-hair-after-40*). 0 public assets removed |
+| Guides | 3/3 PDFs SHA-256 identical to the live files |
+| GTM / GA4 | `GTM-MRN4WNCB` snippet on 41/41 HTML pages; 0 lines of the GTM snippet changed |
+| Head tags (all 40 pages) | 1 title, 1 description, 1 canonical, `og:title/description/url/image` each; 0 duplicate titles, 0 duplicate descriptions; 0 wrong-domain or `%VITE` strings. 404 page is `noindex, follow` |
+| Internal links | 41 HTML files, 44 unique internal hrefs, 0 not 200 |
+| Structured data | 36 JSON-LD blocks, 0 invalid |
+| Lighthouse (final build, local, gzip) | `/`, `/learn`, Learn article, blog, episode: desktop perf 100 / a11y 96 / BP 100 / SEO 100; mobile perf 91–95 / a11y 96 / BP 100 / SEO 100 |
+
+New automated tests:
+
+| # | Test | Result |
+|---|---|---|
+| 23 | Learn signs / stages / sleep each link to their detailed blog, and each target returns 200 | Pass (3/3) |
+| 24 | Skin & Hair and Hair Care Pyramid guides credit and link Dr. Jaishree Sharad's episode; Menopause 101 has no credit; her episode page lists both guides | Pass |
+| 25 | Blog related-interview card shows the guest credit ("With Dr. Jaishree Sharad, Dermatologist…") and links the episode | Pass |
+| 26 | **Mobile 375 px:** all 41 pages have no horizontal scroll, the H1 is fully in view and the navigation is present | Pass (41/41) |
+| 27 | **Tablet 768 px:** same checks | Pass (41/41) |
+| 28 | **Mobile 375 px:** guide gate form fits the screen and the submit button is reachable | Pass |
+
+Visual check at 375 px and 1280 px: the new guide credits, the "Want the detailed version?" note and the guest-credit cards reuse the existing card, note and link styles. Brand colours and typography are unchanged.

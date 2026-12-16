@@ -4,7 +4,15 @@
 **Audited:** 16 December 2026
 **Code audited:** `recovery/production-baseline` (`e009981`). This branch is byte-identical to production; see `production-baseline-recovery.md`.
 
-> **Source of findings.** The client report `MenopauseIndiaAudit.pdf` was not available in the working environment. Findings below are the ones listed in the engagement brief. Each was reproduced against the live site. Additional issues found during the audit are marked **[NEW]**. Once the PDF is supplied, reconcile any item it contains that is not listed here.
+> **Source of findings.** The client report `MenopauseIndiaAudit.pdf` (2 pages, 15 checklist items) has been reconciled line by line against this document: see `audit-resolution-tracker.md` → *Cross-check against the client PDF*. Each finding was reproduced against the live site. Additional issues found during the audit are marked **[NEW]**.
+>
+> **Items the PDF raised beyond the engagement brief:**
+> - Guest credits and video links on content that draws on an interview. The two skin and hair guides are based on Dr. Jaishree Sharad's episode.
+> - Short Learn answers linking to the detailed blogs on signs, stages and sleep.
+> - A shared tracker linking each episode to its articles, search clicks and indexing status.
+> - The specific expansion topics: Indian diets, weight, strength training, mood, smoking, hormone therapy and intimate health.
+>
+> All four are listed as 3.12–3.15 below.
 
 Severity: **Critical** (breaks indexing, leads or data), **High** (material SEO or analytics impact), **Medium**, **Low**.
 
@@ -65,6 +73,10 @@ Severity: **Critical** (breaks indexing, leads or data), **High** (material SEO 
 | 3.9 | Review and corrections policy | None exists | | Medium (client approval) |
 | 3.10 | Content expansion | Topics are to be taken from the PDF. Plan prepared from the current gap analysis | | Low |
 | 3.11 | YouTube descriptions and pinned comments should link back to the site | Episode descriptions link only to Instagram | | Medium (client action) |
+| 3.12 | (PDF) Guest credits and video links on content that draws on an interview | Both skin and hair guide PDFs credit Dr. Jaishree Sharad's episode; the Hair Care Pyramid is "adapted from" it. The site showed no credit, and the related-content map linked the Pyramid to a different episode (Dr. Geetika Mittal Gupta's) | No credit or source field in the content model | Medium |
+| 3.13 | (PDF) Short Learn answers should link to the detailed blogs on signs, stages and sleep | The links existed only in the "Keep exploring" cards at the foot of the page | No direct Learn → blog link | Low |
+| 3.14 | (PDF) Shared tracker linking each episode to its articles, search clicks and indexing status | None existed | | Medium |
+| 3.15 | (PDF) Expand coverage of Indian diets, weight changes, strength training, mood, smoking, hormone therapy and intimate health; update existing articles where they already answer the question | 7 of 12 blogs are skin, hair or related nutrition (confirmed) | Content gap | Low (content) |
 
 ## 4. Performance and quality (Lighthouse baseline, production)
 

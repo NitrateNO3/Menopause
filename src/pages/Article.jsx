@@ -7,7 +7,7 @@ import { bookSize, bookTone } from '../lib/books'
 import Seo, { authorshipSchema, breadcrumbSchema, organizationSchema } from '../components/Seo'
 import Byline from '../components/Byline'
 import RelatedContent from '../components/RelatedContent'
-import { relatedForArticle } from '../content/related'
+import { deeperForArticle, relatedForArticle } from '../content/related'
 import Brandmark from '../components/Brandmark'
 import ArticleCover from '../components/ArticleCover'
 import Disclaimer from '../components/Disclaimer'
@@ -197,6 +197,7 @@ export default function Article() {
   const next = articles[(index + 1) % articles.length]
   const others = articles.map((a, i) => ({ a, i })).filter(({ a }) => a.slug !== article.slug && a.slug !== next.slug)
   const related = relatedForArticle(article.slug)
+  const deeper = deeperForArticle(article.slug)
   let h2Count = 0
 
   return (
@@ -279,6 +280,18 @@ export default function Article() {
                 <Block key={i} block={b} index={i} sectionNumber={b.type === 'h2' ? ++h2Count : 0} />
               ))}
             </div>
+
+            {deeper && (
+              <aside className="note read__deeper">
+                <Brandmark className="note__mark" />
+                <div>
+                  <p className="note__label">Want the detailed version?</p>
+                  <p>
+                    <Link to={`/blogs/${deeper.slug}`}>{deeper.title}</Link>
+                  </p>
+                </div>
+              </aside>
+            )}
 
             <Feedback slug={article.slug} />
 

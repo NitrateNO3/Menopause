@@ -103,22 +103,51 @@ CLIENT: supply, for each article:
 
 ## 4. Content expansion plan (topics only, nothing written)
 
-The gaps are based on the episode topics, which already have expert material, and on the topics the existing content doesn't cover. Each new article needs **MEDICAL** review before publishing (see `review-and-corrections-policy.md`).
+The client audit (page 2) notes that **7 of the 12 blogs cover skin, hair or related nutrition**. It asks for wider coverage of **Indian diets, weight changes, strength training, mood, smoking, hormone therapy and intimate health**, drawing on the interviews. It also asks to **update an existing article when it already answers the question**, rather than publishing a near-duplicate.
 
-| Priority | Proposed article (working title) | Why | Supporting assets |
+**The model to follow:** both skin and hair guides credit Dr. Jaishree Sharad's interview. The *Hair Care Pyramid* is "adapted from Dr. Jaishree Sharad's conversation". The site now shows that credit and links the guides to her episode page. New articles should follow the same pattern: cite the episode, credit the guest, link the video, and set `basedOn: '<episode-slug>'` on the blog entry. That adds the line "Draws on our podcast conversation with …" and a "Watch the episode" link under the byline.
+
+Each new or expanded article needs **MEDICAL** review before publishing (see `review-and-corrections-policy.md`).
+
+| Audit topic | Action | Interview(s) to draw on | Existing content to update or link |
 |---|---|---|---|
-| 1 | HRT / MHT in India: benefits, risks and who it's for | High-intent search topic. Two episodes exist, but there's no article | Episodes #6, #13 |
-| 2 | Weight gain and belly fat in perimenopause | Episode exists, with high search demand | Episodes #3, #1 |
-| 3 | Bone health after menopause: osteoporosis risk for Indian women | Not covered. High relevance | Episode #5 |
-| 4 | Vaginal dryness and intimacy after 40 (genitourinary syndrome) | Under-served, stigma-reducing topic | Episode #8 |
-| 5 | Anxiety, mood swings and menopause | Episode exists. The Learn page covers sleep and mood only briefly | Episode #9, Learn: sleep & mood |
-| 6 | Irregular and heavy periods in perimenopause: when to see a doctor | Common query, and a safety-relevant topic | ACOG reference already used |
-| 7 | Early menopause and premature ovarian insufficiency | Not covered. Relevant because the average age at menopause is lower in India | — |
-| 8 | Heart health after menopause | Not covered | — |
-| 9 | Protein and supplements after 40: what the evidence says | Episode exists | Episodes #1, #12 |
-| 10 | Surgical menopause (after hysterectomy or oophorectomy) | Not covered | — |
+| Indian diets | **New blog:** eating well through perimenopause: an Indian plate (protein, calcium, iron) | Simrun Chopra, *menopause-diet-guide* (#11); Tanya Malik Chawla (#1, #12) | Extend *foods-for-healthy-skin-hair-after-40* beyond skin and hair, or link it as a companion piece |
+| Weight changes | **New blog:** weight gain and belly fat after 40: what changes and what helps | Simran Chopra, *weight-gain-belly-fat-after-40* (#3) | Link from *strength-training-after-40* (Learn) |
+| Strength training | **Update the existing** Learn page *strength-training-after-40* with the episode's key points, guest credit and video link (no new page) | Shwetambari Shetty (#10, credential needed); Tanya Malik Chawla (#1) | Already exists: update it rather than duplicate |
+| Mood | **Update the existing** Learn page *sleep-mood-and-menopause*, and add a detailed blog on anxiety and mood swings | Arooba Kabir, *menopause-mental-health-anxiety-mood-swings* (#9) | *menopause-brain-fog-after-40*, *menopause-sleep-problems-after-40* |
+| Smoking | **New short Learn answer:** smoking, menopause timing, bones and skin | Hair Care Pyramid level 03 "Avoid smoking" (Dr. Jaishree Sharad, #7); Dr. Akshat Chaddha (#5), if covered in the conversation (check the recording) | Link from the skin and hair blogs |
+| Hormone therapy | **New blog:** HRT/MHT in India: benefits, risks and who it's for (highest priority) | Dr. Sudeshna Ray (#6); Dr. Rajeev Agarwal (#13) | *hot-flushes-practical-tips*, *preparing-for-your-doctor-visit* |
+| Intimate health | **New blog:** vaginal dryness, libido and intimacy after 40 | Dr. Nikita Dound, *menopause-sexual-health-intimacy* (#8) | *preparing-for-your-doctor-visit* |
 
-CLIENT: reconcile this list with the topic list in `MenopauseIndiaAudit.pdf` once it's provided.
+Further topics, not named in the audit but supported by the interviews or common searches:
+- Bone health and osteoporosis (Dr. Akshat Chaddha, #5).
+- Irregular or heavy periods in perimenopause.
+- Early menopause and premature ovarian insufficiency.
+- Heart health after menopause.
+- Surgical menopause.
+
+### Learn → detailed blogs (built)
+
+The audit asks for the short Learn answers to link to the detailed blogs on signs, stages and sleep. Each of these Learn pages now ends with a "Want the detailed version?" link to its blog, in addition to the "Keep exploring" cards:
+
+| Learn page | Detailed blog |
+|---|---|
+| `/learn/signs-of-perimenopause` | `/blogs/signs-of-perimenopause-after-40` |
+| `/learn/perimenopause-menopause-postmenopause` | `/blogs/perimenopause-vs-menopause` |
+| `/learn/sleep-mood-and-menopause` | `/blogs/menopause-sleep-problems-after-40` |
+
+### Shared tracker (built)
+
+`npm run trackers` regenerates two CSV files from the site's own content. Import them into Google Sheets to share with the team:
+- `docs/trackers/episode-content-tracker.csv`: each of the 15 episodes, with:
+  - its website page, related blogs, Learn pages and guides;
+  - guides based on the episode;
+  - YouTube description and pinned-comment link status;
+  - transcript status;
+  - Search Console columns (indexed, Google-selected canonical, clicks, impressions, top queries, last checked).
+- `docs/trackers/page-search-tracker.csv`: all 40 URLs with the same Search Console columns.
+
+The Search Console columns are blank: they need **CLIENT** access to Search Console to fill in.
 
 ## 5. YouTube description and pinned-comment updates (drafts for approval)
 
