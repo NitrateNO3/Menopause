@@ -109,7 +109,7 @@ GitHub `main` had 4 of the 12 blogs. The live site was rebuilt from its publishe
 - Mobile: performance 91–95, best practices 100, SEO 100.
 - Performance is unchanged from the original site, even though every page now carries its full content.
 - Best practices on the home page went from 96 to 100.
-- Accessibility stays at 96 because of one brand-colour issue (B9). Either proposed option raises it to 96–100, with only the exempt logo wordmark left.
+- Accessibility: 96 before; with the approved Option A, 96–100, with only the exempt logo wordmark flagged.
 
 Mobile speed on the live site, measured on Google's network, can be checked in Search Console once the site is deployed.
 
@@ -142,11 +142,11 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 | B6 | Edited transcripts, approved by the guest or a clinician (none were auto-generated) | Content plan §1 |
 | B7 | Which blogs draw on an interview, so the "Draws on our podcast conversation" credit can be switched on (nothing is assumed) | Content plan §4 |
 | B8 | New and expanded articles on the 7 topics in the audit, each with medical review | Content plan §4 |
-| B9 | Brand colour contrast: approve **Option A** (text colours only; logo pink unchanged), **Option B** (deeper pink behind white text), or neither. Before/after comparison included | `brand-contrast-proposal.md`, `brand-contrast/comparison.png` |
+| B9 | Brand colour contrast: **Option A approved (17 Dec 2026) and applied on the branch**: text colours only, logo pink unchanged | `brand-contrast-proposal.md`, `brand-contrast/comparison.png` |
 | B10 | Which episode the homepage should feature (it currently shows the latest) | Content plan §1 |
 
 ## 7. What was deliberately not done
-- No redesign. Colours, fonts and layout are unchanged, and new elements reuse existing styles.
+- No redesign. Fonts and layout are unchanged and new elements reuse existing styles. The only colour changes are the approved Option A contrast fixes (logo pink unchanged).
 - No medical content written or edited. No credentials, reviewers, dates or transcripts invented.
 - No changes to GA4, GTM, Search Console, YouTube, DNS or any production data. No test lead was posted to the live `/api/contact`.
 - No merge into `main` and no production deployment.

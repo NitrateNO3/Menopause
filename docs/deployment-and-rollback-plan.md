@@ -15,7 +15,7 @@ approval at that moment. Branch `fix/client-website-seo-audit`, draft PR #1.
 | Forms work against a real, authorised backend | ⛔ blocked | Needs the production Vercel project and the existing Resend / Sheet credentials (`contact-api-recovery.md` §6) |
 | Existing lead delivery remains functional | ⛔ blocked | Same: cannot be proven until the current destinations are known and configured |
 | No unreviewed medical content or unverified credentials | ✅ | This phase changed no medical copy. Guest credits use only the wording in the client's own guide PDFs; no reviewer, transcript or date invented (`review-and-corrections-policy.md`) |
-| Brand colours | ✅ unchanged | Contrast fix prepared as an opt-in proposal only (`brand-contrast-proposal.md`) |
+| Brand colours | ✅ logo pink unchanged | Approved Option A contrast fixes applied (`brand-contrast-proposal.md`) |
 
 ## 1. Before deploy (needs access)
 

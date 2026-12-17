@@ -1,8 +1,8 @@
-# Brand-pink contrast proposal (for client approval — NOT applied)
+# Brand-pink contrast proposal
 
-Nothing in this document is live or merged into the site's CSS. The site still uses the current
-colours. The two options are separate stylesheets in `docs/brand-contrast/` that the site does not
-import. On approval, the chosen file's rules are copied into `src/styles/global.css`.
+**Decision (17 Dec 2026): Option A approved and applied** in `src/styles/global.css` on the feature
+branch, by editing the existing rules in place. It is not live until the production deploy is
+approved. Option B was not applied. Both option stylesheets are kept in `docs/brand-contrast/` for reference.
 
 ## The issue
 
@@ -53,4 +53,4 @@ option CSS appended to a throwaway copy):
 The pages scoring 96 under A/B are flagged only for the logo wordmark, which is exempt. Lighthouse
 still counts it, and it would only clear if the logo colour changed, which is not proposed.
 
-**Decision needed:** approve Option A, Option B, or neither.
+**Decision:** Option A, approved 17 Dec 2026.
