@@ -126,9 +126,9 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 | # | Item | Details |
 |---|---|---|
 | A1 | Production Vercel team: **Member** access to the project that owns `www.themenopauseindia.com` (to back up the original `/api/contact`, read env var names, deploy a preview, promote, roll back). The Resend account for `themenopauseindia.com`: an invite or a *Sending access* key entered by the owner, plus the inbox(es) that receive leads. The leads Google Sheet / Apps Script (if used): Editor | `contact-api-recovery.md` §6 |
-| A2 | GA4 (**Editor** on `G-LZX7JEBMTK`): mark `generate_lead` as a key event, add custom dimensions, set the *Internal Traffic* data filter to Active, decide on automatic user-provided data | `ga4-gtm-gsc-setup.md` §1–3 |
-| A3 | Search Console (**Full user**; Owner only if a property must be created): confirm ownership; after deploy, submit the sitemap and request indexing | `ga4-gtm-gsc-setup.md` §4 |
-| A4 | Team access to Search Console, Google Analytics and Tag Manager; fill in the search columns of the shared tracker | `docs/trackers/` |
+| A2 | *Handled by the client's SEO team, not a release blocker.* GA4 (**Editor** on `G-LZX7JEBMTK`): mark `generate_lead` as a key event, add custom dimensions, set the *Internal Traffic* data filter to Active, decide on automatic user-provided data | `ga4-gtm-gsc-setup.md` §1–3 |
+| A3 | *Handled by the client's SEO team, not a release blocker.* Search Console (**Full user**; Owner only if a property must be created): confirm ownership; after deploy, submit the sitemap and request indexing | `ga4-gtm-gsc-setup.md` §4 |
+| A4 | *Handled by the client's SEO team, not a release blocker.* Team access to Search Console, Google Analytics and Tag Manager; fill in the search columns of the shared tracker | `docs/trackers/` |
 | A5 | YouTube Studio: paste the approved description and pinned-comment links | Content plan §5 |
 
 ### B. Needs client or content approval
@@ -164,4 +164,5 @@ Full evidence is in `seo-validation-report.md`, `analytics-validation-report.md`
 - `ga4-gtm-gsc-setup.md`: key event, de-duplication, PII, test isolation, Search Console.
 - `brand-contrast-proposal.md` and `brand-contrast/`: contrast options with before/after images (not applied).
 - `deployment-and-rollback-plan.md`: readiness checklist, deploy and rollback steps.
+- `website-handover.md`: short handover for the client and SEO team, with the lead-delivery environment variables.
 - `trackers/episode-content-tracker.csv` and `trackers/page-search-tracker.csv`: shared trackers.
