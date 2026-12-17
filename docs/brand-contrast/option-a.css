@@ -1,0 +1,20 @@
+/* Brand-contrast proposal, OPTION A (recommended). NOT imported by the site: nothing changes until the
+   client approves, then these rules are merged into src/styles/global.css.
+   Every brand colour stays: the logo pink #ef5da2 is still the ribbon, bubble and book background.
+   Only text colours change. Ratios are WCAG 2.2 contrast (AA: 4.5:1 normal text, 3:1 large text). */
+
+/* Hero emphasis, 43–80px (large text, needs 3:1): #ef5da2 2.96:1 → #eb599f 3.09:1. Visually identical (ΔE 1.1). */
+.hero__title em { color: #eb599f; }
+
+/* White on pink is 3.11:1. Keep the pink, use the logo ink for the words: 5.23:1. */
+.ribbon { color: var(--ink); }
+.bubble--2 { color: var(--ink); }
+.book--2 { color: var(--ink); }
+
+/* Episode shelf, 11–13px labels. Existing tokens only. */
+.book--3 { color: var(--rose-dark); }      /* #c4306f 4.36:1 (number 3.54:1) → #a8285e 5.58:1 on #ffe3ec */
+.book--4 { color: #fff; }                  /* #ffe3ec 4.36:1 (number 3.55:1) → white 5.25:1 on #c4306f */
+.book--3 .book__num, .book--4 .book__num { opacity: 1; }
+
+/* WhatsApp share button (WhatsApp green, not a Menopause India colour): 4.12:1 → 4.52:1. */
+.btn--whatsapp { --bg: #138848; }
